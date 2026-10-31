@@ -11,7 +11,7 @@
 | `10–19` | 部署与运维 | 试点、安装、上线清单、备份恢复 |
 | `20–29` | 功能设计 | 单个功能的设计说明（为什么这样做、边界） |
 | `30–39` | 安全 | 测试范围、威胁模型、漏洞记录 |
-| `40–49` | 商业 | 计费、定价、条款 |
+| `40–49` | 商业 | 计费、定价、条款、市场研究 |
 | `90–99` | 项目管理 | 轮次记录、路线图 |
 | `rounds/` | 每轮报告 | `RNN-YYYY-MM-DD-主题.md`，例如 `R13-2026-09-27-billing-ops-scope-gate.md` |
 
@@ -45,9 +45,13 @@
 | [26-I18N.md](26-I18N.md) | 中英文界面：怎么切换语言、翻译层的原理、术语对照表、怎么加新文字（测试和覆盖率工具）、限制 | 产品、开发、翻译 |
 | [30-SECURITY-TESTING.md](30-SECURITY-TESTING.md) | 自动化安全门、外部渗透测试范围、限流 | 安全、测试方 |
 | [40-BILLING.md](40-BILLING.md) | Stripe 计费：计划、实现、运维 | 商业、开发 |
+| [41-MARKET-TTLOCK-APPS.md](41-MARKET-TTLOCK-APPS.md) | TTLock 生态的纯软件生意：9 类案例、收费模式、对 AccessX 的含义（中文） | 商业、产品 |
+| [42-MARKET-TUYA-APPS.md](42-MARKET-TUYA-APPS.md) | Tuya 生态的纯软件生意：Tuya 财报、接入成本、8 类案例、收费模式（中文） | 商业、产品 |
+| [43-MARKET-NEXT.md](43-MARKET-NEXT.md) | TTLock vs Tuya 对比、AccessX 定位、收费草案、三个方向、建议清单（中文） | 商业、所有人 |
 | [90-ROUNDS.md](90-ROUNDS.md) | 每轮做了什么（总表） | 所有人 |
 | [91-ROADMAP.md](91-ROADMAP.md) | 后续路线图：轮次、用时、结束时间、结论；试点支持模式 | 所有人 |
 | [92-AUTONOMY.md](92-AUTONOMY.md) | 自主运行记录：遇到的环境 / GitHub / 部署报错、自建规范（哪些已写成脚本或测试）、自评、必须有人的节点 | 所有人 |
+| [93-SESSION-INDEX.md](93-SESSION-INDEX.md) | 会话总索引：GitHub 分支/PR 树、工作区树、对话时间线、待办（中文） | 所有人 |
 | [../CHANGELOG.md](../CHANGELOG.md) | 变更日志：R1–R22，`v1.0-pilot` | 所有人 |
 | [rounds/](rounds/) | 每轮报告（从 R13 起） | 所有人 |
 
