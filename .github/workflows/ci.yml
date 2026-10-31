@@ -2,6 +2,12 @@ name: CI
 on:
   push:
   pull_request:
+  # Weekly run with no push: catches tests that depend on today's date (a fixed date in
+  # test/dst.sydney.test.js expired on 2026-10-21 and went unnoticed until the next push).
+  # GitHub runs schedules from the default branch only, so this starts once merged to main.
+  schedule:
+    - cron: '17 20 * * 0'   # Sunday 20:17 UTC = Monday 07:17 Sydney
+  workflow_dispatch:
 
 jobs:
   test:

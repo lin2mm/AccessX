@@ -114,11 +114,21 @@ test('passcode endLocal is converted in the door\'s time zone, not the admin\'s'
   const { boot } = require('../support/boot');
   const api = await boot({ ADMIN_TOKEN: 'o', TZ: 'America/Los_Angeles' });
   t.after(api.close);
-  // Riverside (seed) is Europe/London: 20 Oct is still BST (+1), whatever the server/admin zone.
-  // TTLock codes run on whole hours, so "until 23:59" is what the lock enforces: 00:00 local = 23:00Z.
-  const r = await api.call('POST', '/api/passcode', { token: 'o', body: { lockId: 9002, userId: 'u2', endLocal: '2026-10-20T23:59' } });
+  // Riverside (seed) is Europe/London, the admin/server is Los Angeles (7–8 h apart all year).
+  // TTLock codes run on whole hours, so "until 23:59" is what the lock enforces: the next 00:00 London.
+  // The date is computed at run time, 10 days ahead (well inside the maximum validity): a fixed date
+  // expires and the API then (correctly) refuses it as "already expired" — this test broke that way
+  // after 2026-10-20. The expected instant is derived from London's real offset on that night (GMT or BST).
+  const day = new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10);
+  const nextMidnightUtc = Date.parse(`${day}T00:00:00Z`) + 864e5;
+  const londonHour = ms => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hourCycle: 'h23' }).format(ms);
+  const expected = [0, 1].map(h => nextMidnightUtc - h * 36e5).find(ms => londonHour(ms) === '00');
+  assert.ok(expected, 'London midnight found');
+  const r = await api.call('POST', '/api/passcode', { token: 'o', body: { lockId: 9002, userId: 'u2', endLocal: `${day}T23:59` } });
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.equal(r.body.credential.endAt, '2026-10-20T23:00:00.000Z');
+  assert.equal(r.body.credential.endAt, new Date(expected).toISOString());
+  // Interpreted in Los Angeles instead, the same text would end 7–8 hours later: the zones are distinguishable.
+  assert.ok(Date.parse(r.body.credential.endAt) < Date.parse(`${day}T23:59:00Z`) + 3 * 36e5);
   assert.ok(r.body.warnings.some(w => /whole hours/.test(w)), 'the operator is told');
   assert.equal((await api.call('POST', '/api/passcode', { token: 'o', body: { lockId: 9002, userId: 'u2', endLocal: 'soon' } })).status, 400);
   // The UI labels, prefills and displays in the zone /api/doors reports — it must be the one used above.
