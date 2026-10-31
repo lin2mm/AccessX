@@ -26,7 +26,11 @@ jobs:
       - name: Cross-tenant isolation gate
         run: npm run test:isolation
       - name: Unit + API tests
-        run: npm test
+        # Failing tests are also emitted as annotations (readable via the REST API without the log host).
+        run: |
+          echo "node $(node -v) · TZ=${TZ:-unset} · $(date -u +%FT%TZ) · $(. /etc/os-release && echo $PRETTY_NAME)"
+          set -o pipefail
+          npm test 2>&1 | tee test-output.txt || { node support/ci-annotate.js test-output.txt; exit 1; }
       # R23: main deploys to Cloudflare on merge. Bundle the Worker exactly as the
       # deploy would (no Cloudflare credentials needed) and run the config doctor.
       - name: Worker bundle (deploy dry run)
