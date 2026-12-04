@@ -24,7 +24,9 @@ jobs:
       - run: npm ci
       # Merge gate: any cross-tenant leak fails the build.
       - name: Cross-tenant isolation gate
-        run: npm run test:isolation
+        run: |
+          set -o pipefail
+          npm run test:isolation 2>&1 | tee isolation-output.txt || { node support/ci-annotate.js isolation-output.txt; exit 1; }
       - name: Unit + API tests
         # Failing tests are also emitted as annotations (readable via the REST API without the log host).
         run: |

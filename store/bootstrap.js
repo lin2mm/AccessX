@@ -31,13 +31,31 @@ function inferGroupSites(data) {
   return { data: { ...data, userGroups: groups }, inferred };
 }
 
+/**
+ * Sample data can say "valid for N days from setup" instead of a fixed date:
+ * a person with `validToDays: 90` gets `validTo` = now + 90 days at seed/reset
+ * time. A fixed date in the shipped sample expires: the demo contractor's
+ * 2026-11-18 did, after which codes for it were refused and the access-review
+ * and isolation tests failed. Records that already carry `validTo` (legacy
+ * data, real tenants) are left exactly as they are.
+ */
+function resolveRelativeDates(data, now = Date.now()) {
+  if (!data || !Array.isArray(data.users) || !data.users.some(u => u && typeof u.validToDays === 'number')) return data;
+  const users = data.users.map(u => {
+    if (!u || typeof u.validToDays !== 'number') return u;
+    const { validToDays, ...rest } = u;
+    return rest.validTo ? rest : { ...rest, validTo: new Date(now + validToDays * 864e5).toISOString() };
+  });
+  return { ...data, users };
+}
+
 async function seedTenant(store, tenantId, { data, sealedAudit = null, legacyAudit = null, source = 'seed' } = {}) {
   const t = store.tenant(tenantId);
   const info = await t.info();
   if (!info) throw new Error(`tenant ${tenantId} does not exist`);
   if (info.seeded) return { seeded: false };
 
-  const { data: withSites, inferred } = inferGroupSites(data || {});
+  const { data: withSites, inferred } = inferGroupSites(resolveRelativeDates(data || {}));
   data = withSites;
   const uow = t.unit();
   const counts = {};
@@ -88,7 +106,7 @@ const DEMO_RESET_TABLES = ['approvals', 'credentials', 'walkins', 'calendar_draf
 async function resetDemoTenant(store, tenantId, { data, actor = 'platform' } = {}) {
   const t = store.tenant(tenantId);
   const snap = await t.snapshot();
-  const { data: sample } = inferGroupSites(data || {});
+  const { data: sample } = inferGroupSites(resolveRelativeDates(data || {}));
   const haveRoles = new Set((snap.roles || []).map(r => r.id));
   const uow = t.unit();
   for (const table of DEMO_RESET_TABLES) uow.raw(`DELETE FROM ${table} WHERE tenant_id = ?`, [tenantId]);
@@ -105,4 +123,4 @@ async function resetDemoTenant(store, tenantId, { data, actor = 'platform' } = {
   return counts;
 }
 
-module.exports = { resetDemoTenant, DEMO_RESET_TABLES, seedTenant, inferGroupSites };
+module.exports = { resetDemoTenant, DEMO_RESET_TABLES, seedTenant, inferGroupSites, resolveRelativeDates };

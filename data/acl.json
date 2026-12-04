@@ -130,7 +130,7 @@
         "ug_clean"
       ],
       "suspended": false,
-      "validTo": "2026-11-18T13:01:33.315Z"
+      "validToDays": 90
     },
     {
       "id": "u4",

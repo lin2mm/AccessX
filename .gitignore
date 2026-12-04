@@ -10,3 +10,4 @@ backups/
 # written by npm run deploy (scripts/cf-deploy.js): wrangler.jsonc plus the resolved D1 id
 wrangler.deploy.jsonc
 test-output.txt
+isolation-output.txt
