@@ -1,0 +1,41 @@
+name: CI
+on:
+  push:
+  pull_request:
+  # Weekly run with no push: catches tests that depend on today's date (a fixed date in
+  # test/dst.sydney.test.js expired on 2026-10-21 and went unnoticed until the next push).
+  # GitHub runs schedules from the default branch only, so this starts once merged to main.
+  schedule:
+    - cron: '17 20 * * 0'   # Sunday 20:17 UTC = Monday 07:17 Sydney
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      # Shared snapshot items throw on writes instead of failing silently.
+      ACCESSX_SNAPSHOT_GUARD: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22   # node:sqlite
+          cache: npm
+      - run: npm ci
+      # Merge gate: any cross-tenant leak fails the build.
+      - name: Cross-tenant isolation gate
+        run: |
+          set -o pipefail
+          npm run test:isolation 2>&1 | tee isolation-output.txt || { node support/ci-annotate.js isolation-output.txt; exit 1; }
+      - name: Unit + API tests
+        # Failing tests are also emitted as annotations (readable via the REST API without the log host).
+        run: |
+          echo "node $(node -v) · TZ=${TZ:-unset} · $(date -u +%FT%TZ) · $(. /etc/os-release && echo $PRETTY_NAME)"
+          set -o pipefail
+          npm test 2>&1 | tee test-output.txt || { node support/ci-annotate.js test-output.txt; exit 1; }
+      # R23: main deploys to Cloudflare on merge. Bundle the Worker exactly as the
+      # deploy would (no Cloudflare credentials needed) and run the config doctor.
+      - name: Worker bundle (deploy dry run)
+        run: npm run deploy -- --dry-run
+      - name: wrangler.jsonc doctor
+        run: node -e "const d=require('./doctor-core');const f=d.checkWrangler(require('fs').readFileSync('wrangler.jsonc','utf8')).findings.filter(x=>x.level!=='ok');if(f.length){console.error(f);process.exit(1)}console.log('wrangler.jsonc ok')"
