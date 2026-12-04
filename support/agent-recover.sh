@@ -25,5 +25,7 @@ echo "uncommitted paths: $CHANGED"; [ "$CHANGED" -eq 0 ] || git status --short |
 [ -d node_modules ] || npm ci --no-audit --no-fund --silent
 [ -f .dev.vars ] || node support/dev-vars.js
 echo "commits since base: $(git rev-list --count b74185b..HEAD)"
+echo "cross-session index (Notion): https://app.notion.com/p/00-AI-START-HERE-42c5e938868581eab30cefdadc3a3e87"
+echo "full session index (repo): docs/93-SESSION-INDEX.md"
 df -h . | awk 'NR==2{print "disk: "$4" free of "$2}'
 du -sh .git node_modules 2>/dev/null | tr '\n' ' '; echo

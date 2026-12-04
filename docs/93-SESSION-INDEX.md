@@ -1,6 +1,7 @@
 # 93 · 会话总索引：对话 · 工作区 · GitHub 分支（完整版）
 
 > 第 2 版（第 1 版 10-31）。三部分各有“总结 + 索引树”。细节以链接的文件为准。
+> **跨会话 / 跨模型索引在 Notion**：[00 · AI 跨会话索引（入口）](https://app.notion.com/p/00-AI-START-HERE-42c5e938868581eab30cefdadc3a3e87) → 「AI 会话登记」表 → [本会话那一行](https://app.notion.com/p/AccessX-Arena-01a0de29-SaaS-42c5e938868581b0b176c149385c9d16)。新会话先读 Notion 入口，再读本页；两边冲突时以本仓库为准。
 > 相关：[00-INDEX](00-INDEX.md)（编号规则）· [90-ROUNDS](90-ROUNDS.md)（每轮总表）· [91-ROADMAP](91-ROADMAP.md) · [92-AUTONOMY](92-AUTONOMY.md)
 
 ## 目录
@@ -33,7 +34,7 @@
 | 项 | 状态 |
 |---|---|
 | 产品代码 | R1–R24 全部完成；套件 307/307；冒烟 36/36；隔离门 0 泄漏 |
-| 本分支 | `arena/01a0de29-accessx`，92 个提交，最新 `fbabbd7`，CI 绿 |
+| 本分支 | `arena/01a0de29-accessx`，截至 `2b17932` 共 95 个提交（`git rev-list --count b74185b..HEAD`），CI 绿 |
 | PR #1 | OPEN，可干净合并，**未合并**（合并 = Cloudflare 自动上线） |
 | Cloudflare | 构建从未运行过（检查套件一直 queued）→ 控制台设置未做 |
 | 版本 / 标签 | 无（合并后建 `v1.0-pilot`） |
@@ -252,7 +253,7 @@ AccessX/                                         228 个文件
 
 ### C1. 总结
 
-- 3 个分支：`main`（生产，4 个提交）、本会话分支（领先 `main` 92 个提交）、另一会话分支（领先 3 个，只有研究文档）。
+- 3 个分支：`main`（生产，4 个提交）、本会话分支（起点 `b74185b` 之后 95 个提交，截至 `2b17932`）、另一会话分支（领先 3 个，只有研究文档）。
 - 1 个 PR（#1，本分支 → `main`，可干净合并，未合并）。0 个 issue，0 个 release/tag。
 - CI（GitHub Actions）在本分支每次推送都跑；最近 3 次全绿。Cloudflare / Supabase / Cursor 的检查套件已挂上但从未运行。
 - **可见性：public**（之前查的是私有）。
@@ -266,7 +267,7 @@ lin2mm/AccessX（public · JavaScript + HTML）
 │   ├── f9be7b2  09-26  修改操作需要管理员认证（Copilot）
 │   ├── b74185b  09-26  Cloudflare Workers 演示部署（Copilot）← 本会话分支的起点
 │   └── 62593c3  10-03  加 AccessX/REPO_STRUCTURE.md（不是本会话）
-├── arena/01a0de29-accessx ....... fbabbd7  ← 本会话，92 个提交（见 C3）
+├── arena/01a0de29-accessx ....... 2b17932+ ← 本会话，截至 2b17932 共 95 个提交（见 C3）
 ├── arena/01a0e546-accessx ....... 9e80ec4  ← 另一会话，3 个提交（见 C5）
 ├── Pull requests
 │   └── #1 OPEN  arena/01a0de29-accessx → main
@@ -276,7 +277,7 @@ lin2mm/AccessX（public · JavaScript + HTML）
 └── Issues 0 · Releases 0 · Tags 0
 ```
 
-### C3. 本分支提交树（92 个）
+### C3. 本分支提交树（截至 2b17932 共 95 个 = 42 + 44 + 9）
 
 ```
 b74185b（起点，= main 的第 3 个提交；前面是 Copilot 做的原型）
@@ -286,7 +287,7 @@ b74185b（起点，= main 的第 3 个提交；前面是 Copilot 做的原型）
 │   ├── R19 ×6 · R20 ×5 · R21 ×2 · R22 ×2
 │   ├── R23 ×4（5a1227a 部署脚本 … 开 PR #1）
 │   └── R24 ×4（0e558cd … cf68a4d）
-└── R24 之后 ........... 6 个
+└── R24 之后 ........... 9 个（截至 2b17932）+ 本次
     ├── a50e7ec  09-27  92-AUTONOMY：第 11 次重置
     ├── a720f18  10-03  INDEX_TREE.md（不是本会话）
     ├── 7e57ccc  10-31  docs：93 会话索引 + 41/42/43 市场研究
@@ -295,7 +296,8 @@ b74185b（起点，= main 的第 3 个提交；前面是 Copilot 做的原型）
     ├── fbabbd7  10-31  docs：92/93 记录
     ├── c97d320  12 月  docs：93 第 2 版 + 92 第 14 次重置 / 仓库公开（CI 红：演示数据过期）
     ├── ed43a3c  12 月  fix：演示承包商到期日改为“建租户后 90 天”；新测试 seed-dates；隔离门失败注解
-    └── （本次）        docs：93 同步
+    ├── 2b17932  12-04  docs：93 同步
+    └── （本次）        docs：Notion 跨会话索引链接；修正 93 里过时的提交数
 ```
 
 ### C4. PR / CI / 部署检查
@@ -303,7 +305,7 @@ b74185b（起点，= main 的第 3 个提交；前面是 Copilot 做的原型）
 | 检查 | 结果 |
 |---|---|
 | PR #1 | OPEN · CLEAN；正文已更新到 89 个提交（10-31），之后又加了几个文档/CI 提交 |
-| CI 最近 | fbabbd7 push ✅ · pull_request ✅ |
+| CI 最近 | 2b17932 push ✅ · pull_request ✅ |
 | CI 曾经红 | 7e57ccc（测试里写死的日期，已修）；bc6c68c（只在云端红一次，原因未查明）；c97d320（演示承包商 11-18 到期 → 安全门红，已修） |
 | Cloudflare | 从未构建 → 控制台还没设置；合并前请看 Deployments 有没有 10-03 那次的部署 |
 

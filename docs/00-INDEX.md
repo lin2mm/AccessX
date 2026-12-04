@@ -51,7 +51,7 @@
 | [90-ROUNDS.md](90-ROUNDS.md) | 每轮做了什么（总表） | 所有人 |
 | [91-ROADMAP.md](91-ROADMAP.md) | 后续路线图：轮次、用时、结束时间、结论；试点支持模式 | 所有人 |
 | [92-AUTONOMY.md](92-AUTONOMY.md) | 自主运行记录：遇到的环境 / GitHub / 部署报错、自建规范（哪些已写成脚本或测试）、自评、必须有人的节点 | 所有人 |
-| [93-SESSION-INDEX.md](93-SESSION-INDEX.md) | 会话总索引：GitHub 分支/PR 树、工作区树、对话时间线、待办（中文） | 所有人 |
+| [93-SESSION-INDEX.md](93-SESSION-INDEX.md) | 会话总索引：GitHub 分支/PR 树、工作区树、对话时间线、待办（中文）；顶部有 Notion 跨会话索引链接 | 所有人 |
 | [../CHANGELOG.md](../CHANGELOG.md) | 变更日志：R1–R22，`v1.0-pilot` | 所有人 |
 | [rounds/](rounds/) | 每轮报告（从 R13 起） | 所有人 |
 
