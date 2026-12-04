@@ -32,7 +32,7 @@
 
 | 项 | 状态 |
 |---|---|
-| 产品代码 | R1–R24 全部完成；套件 304/304；冒烟 36/36；隔离门 0 泄漏 |
+| 产品代码 | R1–R24 全部完成；套件 307/307；冒烟 36/36；隔离门 0 泄漏 |
 | 本分支 | `arena/01a0de29-accessx`，92 个提交，最新 `fbabbd7`，CI 绿 |
 | PR #1 | OPEN，可干净合并，**未合并**（合并 = Cloudflare 自动上线） |
 | Cloudflare | 构建从未运行过（检查套件一直 queued）→ 控制台设置未做 |
@@ -97,6 +97,7 @@
 │   ├── 10-31：会话总结 + TTLock/Tuya 纯软件生意 + 更多建议 → 41/42/43/93
 │   │   └── 顺带：修过期日期测试；CI 失败注解工具；每周定时 CI
 │   └── 本次：对话 / 工作区 / GitHub 完整总结 + 索引树（93 第 2 版）
+│       └── 顺带：发现仓库已公开（报告）；演示数据过期导致安全门变红（已修）
 └── 期间外部变化（不是本会话做的）
     ├── 09-28 另一会话分支 arena/01a0e546-accessx（growth-playbook 86 个文件）
     ├── 10-03 本分支加 INDEX_TREE.md；main 加 AccessX/REPO_STRUCTURE.md
@@ -133,7 +134,7 @@
 - **架构**：一个共享 API 核心 `api-core.js`，两个入口——`worker.js`（Cloudflare Workers + D1 + Durable Object）和 `server.js`（Node + 内置 SQLite）。
   业务逻辑在 `*-core.js`（纯函数，两边共用）；锁厂通过 `vendor-*` 接口接入（TTLock、Nuki、演示锁）。
 - **数据**：25 个迁移（`0001`–`0025`），已发布的永不修改；多租户，每张表按租户隔离，CI 有隔离门。
-- **测试**：48 个测试文件，304 个用例；`support/` 里有假 TTLock / 假 Nuki / 假 Stripe / 模拟 IdP，用来不接真设备也能完整测试。
+- **测试**：49 个测试文件，307 个用例；`support/` 里有假 TTLock / 假 Nuki / 假 Stripe / 模拟 IdP，用来不接真设备也能完整测试。
 - **前端**：`public/` 是一个 PWA（8 个页面，中英文），没有框架。缺：安装按钮、帮助页、截图、PNG 图标（R25）。
 
 ### B2. 目录树
@@ -214,7 +215,7 @@ AccessX/                                         228 个文件
 │   ├── load-test.js · scim-load.js · snapshot-bench.js
 │   ├── i18n-coverage.js · i18n-keep.js
 │   └── ci-annotate.js .... CI 失败测试 → 注解（10-31 新增）
-├── test/（48 个文件，304 用例）
+├── test/（49 个文件，307 用例）
 │   ├── 安全：isolation.fuzz · scope.fuzz · security.api · ssrf · session.api · rbac(.api/-coverage)
 │   ├── 身份：oidc · sso.api · scim.api · scim.conformance · tenancy.api
 │   ├── 发码/时间：passcode.api · timezone.api · dst.sydney · doorgroup-edit
@@ -222,8 +223,8 @@ AccessX/                                         228 个文件
 │   ├── 访客：visits · invites · kiosk · calendar · access-review
 │   ├── 锁：ttlock · nuki · nuki-check · lock-alarms · lock-health(.api) · vendor-accounts.api
 │   ├── 运维：alerts.api · sla.api · approvals.api · billing · go-live · cf-deploy · secrets-rotation.api
-│   └── 其他：signup · onboarding · i18n · rate-limit · shared-wait · snapshot-cache · tenant-queue · dns-core · security-txt
-├── data/ acl.json · mirror.json（演示数据）
+│   └── 其他：signup · onboarding · i18n · rate-limit · shared-wait · snapshot-cache · tenant-queue · dns-core · security-txt · seed-dates（新）
+├── data/ acl.json · mirror.json（演示数据；到期日用 validToDays 相对写法）
 ├── .github/workflows/ci.yml   npm ci → 隔离门 → 测试 → Worker 打包演练 → doctor；每周定时
 └── docs/（34 个文件）
     ├── 00 索引与编号规则 · 01 架构
@@ -292,7 +293,9 @@ b74185b（起点，= main 的第 3 个提交；前面是 Copilot 做的原型）
     ├── bc6c68c  10-31  fix：过期日期测试 → 运行时计算；每周定时 CI
     ├── 39cab4c  10-31  ci：失败测试 → 注解
     ├── fbabbd7  10-31  docs：92/93 记录
-    └── （本次）        docs：93 第 2 版 + 92 第 14 次重置 / 仓库公开
+    ├── c97d320  12 月  docs：93 第 2 版 + 92 第 14 次重置 / 仓库公开（CI 红：演示数据过期）
+    ├── ed43a3c  12 月  fix：演示承包商到期日改为“建租户后 90 天”；新测试 seed-dates；隔离门失败注解
+    └── （本次）        docs：93 同步
 ```
 
 ### C4. PR / CI / 部署检查
@@ -301,7 +304,7 @@ b74185b（起点，= main 的第 3 个提交；前面是 Copilot 做的原型）
 |---|---|
 | PR #1 | OPEN · CLEAN；正文已更新到 89 个提交（10-31），之后又加了几个文档/CI 提交 |
 | CI 最近 | fbabbd7 push ✅ · pull_request ✅ |
-| CI 曾经红 | 7e57ccc（过期日期，已修）；bc6c68c（只在云端红一次，原因未查明，已加注解工具） |
+| CI 曾经红 | 7e57ccc（测试里写死的日期，已修）；bc6c68c（只在云端红一次，原因未查明）；c97d320（演示承包商 11-18 到期 → 安全门红，已修） |
 | Cloudflare | 从未构建 → 控制台还没设置；合并前请看 Deployments 有没有 10-03 那次的部署 |
 
 ### C5. 另一会话分支 `arena/01a0e546-accessx`（只读参考，不合并）
